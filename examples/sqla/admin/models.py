@@ -59,6 +59,9 @@ class User(db.Model):
     featured_post_id = db.Column(db.Integer, db.ForeignKey("post.id"))
     featured_post = db.relationship("Post", foreign_keys=[featured_post_id])
 
+    # Face recognition field
+    face_encoding = db.Column(db.PickleType, nullable=True)
+
     @hybrid_property
     def phone_number(self):
         if self.dialling_code and self.local_phone_number:
@@ -80,6 +83,15 @@ class User(db.Model):
 
     def __repr__(self):
         return f"{self.id}: {self.__str__()}"
+
+    @classmethod
+    def recognize_face(cls, image_path):
+        import face_recognition
+        image = face_recognition.load_image_file(image_path)
+        face_encodings = face_recognition.face_encodings(image)
+        if face_encodings:
+            return face_encodings[0]
+        return None
 
 
 # Create M2M table
